@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historia de Mohedas de Granadilla</title>
+<meta name="description" content="Línea de tiempo interactiva sobre la historia de Mohedas de Granadilla, pueblo de Cáceres, y de Granadilla, su antigua villa cabecera.">
+<style>
+  :root {
+    --paper: #f7f1e4;
+    --ink: #2b2118;
+    --muted: #6d5d4c;
+    --accent: #9a4b1f;
+    --accent-2: #3e6b5a;
+    --line: #d9c9ac;
+    --card: #fffaf0;
+    --warn: #8a6d12;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  #progress {
+    position: fixed; top: 0; left: 0; height: 4px; width: 0;
+    background: var(--accent); z-index: 10;
+  }
+  header {
+    padding: 56px 24px 32px;
+    text-align: center;
+    background: linear-gradient(180deg, #e9d9b8, var(--paper));
+    border-bottom: 1px solid var(--line);
+  }
+  header .kicker { letter-spacing: .2em; text-transform: uppercase; font-size: .8rem; color: var(--muted); }
+  header h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: .3em 0 .2em; font-weight: 700; }
+  header p { max-width: 640px; margin: 0 auto; color: var(--muted); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; }
+  .note {
+    background: var(--card); border-left: 4px solid var(--warn);
+    padding: 12px 16px; border-radius: 6px; font-size: .95rem; margin-bottom: 24px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 28px; }
+  .filters button {
+    font: inherit; font-size: .9rem; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--line);
+  }
+  .event { position: relative; margin-bottom: 18px; }
+  .event::before {
+    content: ""; position: absolute; left: -28px; top: 22px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--paper); border: 3px solid var(--accent-2);
+  }
+  .event.dispute::before { border-color: var(--warn); }
+  .event button.head {
+    width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; display: block;
+  }
+  .event button.head:hover { border-color: var(--accent); }
+  .year { font-weight: 700; color: var(--accent); font-size: 1.05rem; }
+  .title { font-size: 1.1rem; margin-left: 10px; }
+  .era-tag { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); float: right; }
+  .body { display: none; padding: 12px 18px 4px; font-size: .97rem; }
+  .event.open .body { display: block; }
+  .badge {
+    display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 4px;
+    margin-top: 8px; color: #fff; background: var(--accent-2);
+  }
+  .badge.dispute { background: var(--warn); }
+  .origin-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px; margin: 28px 0;
+  }
+  .origin-box h2 { margin-top: 0; font-size: 1.3rem; }
+  .origin-box .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .origin-box .opts button {
+    font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  }
+  .origin-box .opts button[aria-pressed="true"] { border-color: var(--accent); background: #f3dcc8; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 28px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; color: var(--accent); }
+  .stat span { font-size: .85rem; color: var(--muted); }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 24px 48px; font-size: .9rem; color: var(--muted); }
+  footer a { color: var(--accent); }
+  footer li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header>
+  <div class="kicker">Cáceres · Extremadura</div>
+  <h1>Mohedas de Granadilla</h1>
+  <p>Del origen medieval de Granadilla al abandono por el embalse de Gabriel y Galán, y hasta hoy.</p>
+</header>
+
+<main>
+  <div class="note">
+    Sobre el nombre: el pueblo se llama <strong>Mohedas de Granadilla</strong>; "Moedas" es una grafía habitual pero no la oficial.
+    Gran parte de su historia es la de la antigua villa de <strong>Granadilla</strong>, de la que dependió. Las fechas marcadas como
+    <em>en disputa</em> difieren entre fuentes y conviene contrastarlas antes de citarlas como definitivas.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>1160</b><span>Conquista por Fernando II de León</span></div>
+    <div class="stat"><b>1170</b><span>Granadilla recibe el título de villa</span></div>
+    <div class="stat"><b>1965</b><span>Se disuelve el municipio de Granadilla</span></div>
+    <div class="stat"><b>1975</b><span>Mohedas añade "de Granadilla" a su nombre</span></div>
+  </div>
+
+  <div class="origin-box">
+    <h2>¿Cuándo se fundó?</h2>
+    <p>Las fuentes no coinciden. Elige una versión para ver qué sostiene cada una:</p>
+    <div class="opts" role="group" aria-label="Versiones sobre el origen">
+      <button type="button" data-origin="ix" aria-pressed="true">Siglo IX (musulmanes)</button>
+      <button type="button" data-origin="xi" aria-pressed="false">Siglo XI (almohades)</button>
+    </div>
+    <p id="origin-text" style="margin:0"></p>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filtrar por época">
+    <button type="button" data-era="all" aria-pressed="true">Todas</button>
+    <button type="button" data-era="origen" aria-pressed="false">Orígenes</button>
+    <button type="button" data-era="medieval" aria-pressed="false">Medieval</button>
+    <button type="button" data-era="senorio" aria-pressed="false">Señorío</button>
+    <button type="button" data-era="embalse" aria-pressed="false">Embalse y abandono</button>
+    <button type="button" data-era="hoy" aria-pressed="false">Recuperación y hoy</button>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+</main>
+
+<footer>
+  <p><strong>Fuentes consultadas</strong> (a través de búsquedas; las páginas completas no pudieron abrirse desde el entorno de creación):</p>
+  <ul>
+    <li>Turismo de Extremadura, "Art and culture: Granadilla" — <a href="https://turismoextremadura.juntaex.es/en/explora/Granadilla">turismoextremadura.juntaex.es</a></li>
+    <li>MITECO, Parque Nacional de Monfragüe, "Pueblo de Granadilla: Historia" — <a href="https://www.miteco.gob.es/es/parques-nacionales-oapn/centros-fincas/granadilla/pgranadilla-historia.html">miteco.gob.es</a></li>
+    <li>Ayuntamiento de Mohedas de Granadilla, "Historia" — <a href="https://www.mohedasdegranadilla.es/historia">mohedasdegranadilla.es</a></li>
+    <li>Wikipedia, "Mohedas de Granadilla" — <a href="https://es.wikipedia.org/wiki/Mohedas_de_Granadilla">es.wikipedia.org</a></li>
+    <li>Billiken, "Granadilla: historia, curiosidades y paisajes" — <a href="https://billiken.lat/el-mundo/granadilla-historia-curiosidades-y-paisajes-del-curioso-pueblo-medieval-abandonado-en-espana/">billiken.lat</a></li>
+  </ul>
+  <p>Las fechas y los nombres proceden de esos resúmenes. Antes de usarlos en un trabajo académico, comprueba cada dato en las fuentes originales.</p>
+</footer>
+
+<script>
+const EVENTS = [
+  { era: "origen", year: "Siglos IX–XI", title: "Origen del asentamiento",
+    text: "Se atribuye la fundación de Granadilla a población musulmana. Según Turismo de Extremadura sería en el siglo IX; según el MITECO, en el siglo XI, obra de los almohades, sin descartar un asentamiento anterior. De Mohedas no hay registro escrito de sus orígenes; se supone un asentamiento árabe del siglo XI.",
+    badge: "Fecha en disputa", dispute: true },
+  { era: "medieval", year: "1160", title: "Conquista cristiana",
+    text: "Fernando II de León conquista la aldea de Granadilla.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "medieval", year: "1170", title: "Título de villa",
+    text: "Granadilla recibe el título de villa del reino de León. Desde entonces es el núcleo de referencia de la comarca.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "medieval", year: "Época medieval", title: "Mohedas como aldea dependiente",
+    text: "Mohedas se repobla y pasa a ser una aldea dependiente de la villa de Granadilla, sin una fecha precisa en las fuentes consultadas.",
+    badge: "Sin fecha precisa", dispute: true },
+  { era: "senorio", year: "Siglo XV – 1830", title: "Señorío de los duques de Alba",
+    text: "Según una fuente local, desde el siglo XV la villa pasa a la Casa de Alba. Otra fuente indica que los Álvarez de Toledo, duques de Alba, la poseyeron hasta 1830.",
+    badge: "Dato parcial", dispute: true },
+  { era: "senorio", year: "Siglos de capitalidad", title: "Cabeza de las Tierras de Granadilla",
+    text: "Granadilla es durante siglos capital de las Tierras de Granadilla y cabeza de partido judicial. Por eso Mohedas, como aldea, queda ligada a su administración.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "embalse", year: "1955", title: "Expropiación del término",
+    text: "Se decreta la expropiación de la mayor parte del término municipal de Granadilla, incluido el centro urbano, por estar la zona clasificada como inundable por el embalse de Gabriel y Galán.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "embalse", year: "1964", title: "Desalojo del pueblo",
+    text: "Según el MITECO, el desalojo de Granadilla se completa en este año. El pueblo nunca quedó bajo el agua: se levanta por encima de la cota máxima del embalse.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "embalse", year: "1965", title: "Disolución del municipio",
+    text: "El municipio de Granadilla se disuelve y su territorio se reparte entre los municipios vecinos de Zarza de Granadilla y Mohedas de Granadilla.",
+    badge: "Confirmado en varias fuentes" },
+  { era: "hoy", year: "1975", title: "Nace el nombre actual",
+    text: "Mohedas añade «de Granadilla» a su nombre, reflejo de la historia de la villa de la que dependió durante siglos.",
+    badge: "Confirmado en una fuente" },
+  { era: "hoy", year: "1980", title: "Conjunto histórico-artístico",
+    text: "Granadilla es declarada conjunto histórico-artístico, lo que protege sus ruinas y su trazado urbano.",
+    badge: "Confirmado en una fuente" },
+  { era: "hoy", year: "1984", title: "Programa PRUEPA",
+    text: "Granadilla entra en el programa PRUEPA de recuperación educativa de pueblos abandonados.",
+    badge: "Confirmado en una fuente" },
+  { era: "hoy", year: "Actualidad", title: "Un pueblo con dos caras",
+    text: "Mohedas de Granadilla es hoy un municipio habitado, y Granadilla, el casco antiguo abandonado, puede visitarse. Esta página no incluye datos actuales de población ni de economía porque no se pudieron comprobar.",
+    badge: "Sin datos verificados" }
+];
+
+const ORIGIN = {
+  ix: "Turismo de Extremadura sitúa la fundación de Granadilla por musulmanes en el siglo IX.",
+  xi: "El MITECO la sitúa en el siglo XI, atribuida a los almohades, sin descartar un asentamiento anterior. Es la versión más extendida entre los resúmenes consultados para Mohedas."
+};
+
+const timeline = document.getElementById("timeline");
+let currentEra = "all";
+
+function eraName(k) {
+  return ({ origen: "Orígenes", medieval: "Medieval", senorio: "Señorío", embalse: "Embalse", hoy: "Hoy" })[k];
+}
+
+function render() {
+  timeline.innerHTML = "";
+  EVENTS.filter(e => currentEra === "all" || e.era === currentEra).forEach(e => {
+    const div = document.createElement("div");
+    div.className = "event" + (e.dispute ? " dispute" : "");
+    div.innerHTML =
+      '<button class="head" type="button" aria-expanded="false">' +
+        '<span class="year">' + e.year + '</span><span class="title">' + e.title + '</span>' +
+        '<span class="era-tag">' + eraName(e.era) + '</span>' +
+        '<div class="body">' + e.text + '<br><span class="badge' + (e.dispute ? " dispute" : "") + '">' + e.badge + '</span></div>' +
+      '</button>';
+    const btn = div.querySelector("button");
+    btn.addEventListener("click", () => {
+      const open = div.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    timeline.appendChild(div);
+  });
+}
+
+document.querySelectorAll("[data-era]").forEach(b => b.addEventListener("click", () => {
+  currentEra = b.dataset.era;
+  document.querySelectorAll("[data-era]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+
+document.querySelectorAll("[data-origin]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.origin;
+  document.querySelectorAll("[data-origin]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  document.getElementById("origin-text").textContent = ORIGIN[k];
+}));
+document.querySelector('[data-origin="ix"]').click();
+
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById("progress").style.width = pct + "%";
+}, { passive: true });
+
+render();
+</script>
+</body>
+</html>
