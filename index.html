@@ -188,7 +188,8 @@
       </div>
       <div class="mapa">
         <canvas id="mapa" width="520" height="360" aria-label="Mapa de casas animado"></canvas>
-        <div class="contador"><b id="cuenta">0</b><span id="cuenta-label">casas</span></div>
+        <div class="contador"><b id="cuenta">0</b><span id="cuenta-label">viviendas</span></div>
+        <p style="font-size:.75rem;color:#5fe9f7;margin:8px 0 0;text-align:center;font-family:ui-monospace,'Courier New',monospace">Cifra orientativa: 630 viviendas según Idealista, sin verificar con INE ni Catastro.</p>
       </div>
     </div>
   </section>
@@ -306,7 +307,7 @@ render();
 
 // ---- Mapa de casas animado ----
 // Pon aquí el número real de casas. Mientras sea null se muestra una maqueta de ejemplo.
-const TOTAL_CASAS = null;
+const TOTAL_CASAS = 630; // Fuente: Idealista (sin verificar con INE/Catastro)
 const DEMO_CASAS = 40;
 
 (function casasMapa() {
@@ -391,7 +392,7 @@ const DEMO_CASAS = 40;
       if (a >= 1) visibles++;
     });
     cuenta.textContent = Math.round(n * p);
-    label.textContent = demo ? "casas (maqueta: " + n + " de ejemplo)" : "casas";
+    label.textContent = demo ? "casas (maqueta: " + n + " de ejemplo)" : "viviendas";
     if (t < 1) requestAnimationFrame(frame);
     else { hecho = true; cuenta.textContent = n; }
   };
