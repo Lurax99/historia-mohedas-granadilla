@@ -187,9 +187,9 @@
         <div class="hueco" id="aerea-hueco" style="display:none">Foto aérea pendiente: sube un archivo <code>vista-aerea.jpg</code> a la raíz del repositorio y aparecerá aquí.</div>
       </div>
       <div class="mapa">
-        <canvas id="mapa" width="520" height="360" aria-label="Mapa de casas animado"></canvas>
-        <div class="contador"><b id="cuenta">0</b><span id="cuenta-label">viviendas</span></div>
-        <p style="font-size:.75rem;color:#5fe9f7;margin:8px 0 0;text-align:center;font-family:ui-monospace,'Courier New',monospace">Cifra orientativa: 630 viviendas según Idealista, sin verificar con INE ni Catastro.</p>
+        <canvas id="mapa" width="1600" height="1578" aria-label="Mapa de casas sobre la ortofoto"></canvas>
+        <div class="contador"><b id="cuenta">0</b><span id="cuenta-label">casas detectadas</span></div>
+        <p style="font-size:.75rem;color:#5fe9f7;margin:8px 0 0;text-align:center;font-family:ui-monospace,'Courier New',monospace">Conteo automático sobre la ortofoto: cuenta aproximada, no exacta. Según Idealista, el municipio tiene 630 viviendas (sin verificar con INE ni Catastro).</p>
       </div>
     </div>
   </section>
@@ -305,103 +305,82 @@ window.addEventListener("scroll", () => {
 
 render();
 
-// ---- Mapa de casas animado ----
-// Pon aquí el número real de casas. Mientras sea null se muestra una maqueta de ejemplo.
-const TOTAL_CASAS = 630; // Fuente: Idealista (sin verificar con INE/Catastro)
-const DEMO_CASAS = 40;
+// ---- Mapa de casas sobre la ortofoto ----
+// Cajas detectadas automáticamente sobre vista-aerea.jpg (x, y, ancho, alto en píxeles de la imagen).
+const CAJAS = {"w":1600,"h":1578,"cajas":[[748,268,31,19],[1008,272,21,16],[649,286,17,22],[753,287,32,37],[900,288,16,16],[1001,288,20,14],[715,290,12,13],[600,292,25,16],[565,302,21,18],[674,305,11,15],[575,308,37,21],[617,315,18,24],[519,318,19,18],[768,320,22,25],[482,328,34,33],[601,328,13,11],[546,368,14,20],[737,368,23,21],[460,374,18,25],[976,381,11,21],[573,393,35,22],[625,400,21,19],[524,403,21,18],[450,404,14,12],[404,405,12,15],[824,409,30,24],[468,412,15,22],[600,417,29,25],[943,419,38,26],[368,421,13,14],[426,423,30,15],[524,424,16,20],[1147,432,36,34],[821,436,24,26],[944,443,28,14],[739,445,10,11],[547,450,23,18],[560,452,33,29],[405,457,11,16],[487,457,16,15],[775,461,17,16],[1028,461,10,13],[809,464,15,16],[576,472,27,26],[452,474,12,10],[976,475,14,13],[1022,475,17,12],[385,476,11,9],[421,478,21,22],[407,480,9,11],[824,484,17,16],[600,486,33,22],[783,486,21,9],[865,490,10,11],[752,492,16,8],[634,495,43,36],[780,500,35,91],[565,502,10,13],[433,506,31,26],[815,508,14,10],[677,510,30,22],[965,511,15,29],[719,513,12,9],[843,516,27,27],[379,533,33,30],[1056,537,19,24],[1194,537,42,35],[817,538,11,15],[687,549,11,11],[678,559,14,11],[736,560,10,10],[1044,561,17,20],[703,565,10,11],[985,568,28,20],[652,576,29,19],[770,579,20,20],[1024,585,17,13],[703,588,18,26],[1007,589,13,14],[1247,589,32,16],[516,593,24,31],[753,602,12,16],[922,602,14,22],[959,605,12,14],[993,611,15,18],[1038,611,15,11],[565,613,21,21],[766,613,34,20],[1011,613,20,22],[691,616,24,22],[1123,617,21,13],[590,619,36,30],[802,622,17,11],[1056,630,14,14],[984,631,22,17],[913,633,47,60],[664,634,32,19],[1144,635,19,17],[1111,639,20,29],[853,644,14,12],[1242,647,26,53],[792,652,28,37],[675,655,30,29],[605,656,59,40],[1006,657,17,21],[1067,657,17,19],[1270,659,22,35],[952,666,44,33],[1069,668,70,32],[1150,670,30,23],[517,676,40,40],[721,676,23,17],[1022,677,20,17],[1335,689,21,30],[874,694,14,20],[928,702,31,19],[1112,704,15,14],[904,705,19,19],[264,710,26,42],[300,710,15,15],[1037,711,23,13],[477,717,35,53],[508,719,19,17],[569,719,46,32],[700,719,34,30],[992,723,11,14],[1048,725,32,32],[980,731,13,17],[518,732,28,40],[751,733,13,12],[921,734,39,69],[608,739,16,14],[1005,742,16,22],[1302,743,15,16],[1341,745,14,11],[962,750,21,29],[840,756,26,16],[241,762,16,27],[595,763,44,31],[890,763,15,13],[1104,763,32,23],[983,774,18,19],[576,780,21,20],[1253,783,19,23],[655,784,24,28],[539,789,11,12],[560,791,11,13],[526,804,30,19],[1038,808,14,17],[982,811,35,33],[640,814,56,36],[723,816,27,34],[833,820,16,17],[908,824,24,24],[426,825,31,20],[1103,829,28,15],[977,832,12,12],[822,846,9,10],[920,857,16,11],[395,859,16,19],[439,860,38,47],[650,860,49,37],[732,862,37,31],[843,862,13,13],[372,863,20,14],[319,874,25,26],[913,875,24,25],[559,886,32,26],[709,891,10,13],[687,894,20,10],[1172,895,28,21],[809,897,20,8],[294,898,19,21],[414,898,11,19],[491,907,31,30],[783,910,13,15],[436,912,31,32],[613,913,16,14],[1048,913,36,37],[1157,914,32,27],[677,916,28,23],[740,916,10,18],[527,928,13,22],[367,929,23,21],[644,933,22,15],[396,934,29,35],[343,935,12,12],[276,937,19,24],[556,937,21,26],[606,942,40,36],[581,947,13,7],[336,949,17,15],[668,949,12,13],[441,951,47,45],[733,955,12,14],[852,968,28,19],[916,970,11,12],[490,971,13,14],[411,972,31,31],[572,977,29,11],[655,977,34,47],[353,979,13,11],[520,983,35,29],[332,984,55,46],[631,986,20,18],[957,990,38,22],[595,998,53,45],[493,1003,15,14],[865,1005,21,17],[286,1006,15,20],[1071,1010,23,22],[683,1016,22,31],[554,1024,33,33],[879,1026,23,20],[535,1036,13,22],[425,1052,25,33],[848,1054,33,16],[670,1082,15,15],[1151,1083,16,11],[668,1101,43,25],[376,1109,20,21],[846,1113,25,20],[1161,1121,13,8],[359,1126,20,26],[945,1126,31,24],[670,1134,22,20],[688,1176,27,34],[664,1210,25,39],[586,1221,25,22],[586,1296,15,17]]};
 
 (function casasMapa() {
   const canvas = document.getElementById("mapa");
   const ctx = canvas.getContext("2d");
   const cuenta = document.getElementById("cuenta");
   const label = document.getElementById("cuenta-label");
-  const n = TOTAL_CASAS ?? DEMO_CASAS;
-  const demo = TOTAL_CASAS === null;
-  const W = canvas.width, H = canvas.height;
+  const W = CAJAS.w, H = CAJAS.h;
+  canvas.width = W; canvas.height = H;
+  // Barrido de arriba abajo para que la animación se lea como un escaneo.
+  const cajas = CAJAS.cajas.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const N = cajas.length;
 
-  // Generador pseudoaleatorio con semilla fija: el mapa de ejemplo siempre sale igual.
-  let seed = 7;
-  const rand = () => {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  const foto = new Image();
+  let fotoOk = false;
+  foto.onload = () => { fotoOk = true; };
+  foto.src = "vista-aerea.jpg";
+
+  const DURACION = 4000;
+  let inicio = null, hecho = false;
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  const dibujarFondo = () => {
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    if (fotoOk) ctx.drawImage(foto, 0, 0, W, H);
+    else { ctx.fillStyle = "#04090e"; ctx.fillRect(0, 0, W, H); }
+    ctx.fillStyle = "rgba(4,9,14,.30)";
+    ctx.fillRect(0, 0, W, H);
   };
 
-  const cols = Math.ceil(Math.sqrt(n * 1.6));
-  const rows = Math.ceil(n / cols);
-  const cw = W / cols, ch = H / rows;
-  const casas = [];
-  for (let i = 0; i < n; i++) {
-    const c = i % cols, r = Math.floor(i / cols);
-    const w = cw * (0.42 + rand() * 0.18);
-    const h = ch * (0.30 + rand() * 0.14);
-    casas.push({
-      x: c * cw + cw * 0.12 + rand() * cw * 0.14,
-      y: r * ch + ch * 0.28 + rand() * ch * 0.12,
-      w, h, roof: h * 0.55,
-      delay: rand() * 700 + (i / n) * 300
-    });
-  }
-
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  const dibujarCasa = (c, alpha) => {
+  const dibujarCasa = ([x, y, w, h], alpha) => {
+    const ry = y + h * 0.4; // línea donde empieza el cuerpo de la casa
     ctx.globalAlpha = alpha;
     ctx.shadowColor = "#00e5ff";
-    ctx.shadowBlur = 10;
-    ctx.fillStyle = "rgba(0,229,255,.12)";
+    ctx.shadowBlur = 8;
     ctx.strokeStyle = "#00e5ff";
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(c.x, c.y + c.roof, c.w, c.h);
-    ctx.strokeRect(c.x, c.y + c.roof, c.w, c.h);
-    ctx.fillStyle = "rgba(0,229,255,.35)";
+    ctx.lineWidth = 2;
+    ctx.fillStyle = "rgba(0,229,255,.18)";
     ctx.beginPath();
-    ctx.moveTo(c.x - 3, c.y + c.roof);
-    ctx.lineTo(c.x + c.w / 2, c.y);
-    ctx.lineTo(c.x + c.w + 3, c.y + c.roof);
+    ctx.moveTo(x - 2, ry);
+    ctx.lineTo(x + w / 2, y);
+    ctx.lineTo(x + w + 2, ry);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "rgba(0,229,255,.8)";
-    ctx.fillRect(c.x + c.w * 0.4, c.y + c.roof + c.h * 0.45, c.w * 0.2, c.h * 0.55);
+    ctx.stroke();
+    ctx.fillRect(x, ry, w, y + h - ry);
+    ctx.strokeRect(x, ry, w, y + h - ry);
     ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
   };
-
-  const DURACION = 2600;
-  let inicio = null, hecho = false;
 
   const frame = now => {
     if (inicio === null) inicio = now;
     const t = Math.min(1, (now - inicio) / DURACION);
-    const p = ease(t);
-    ctx.clearRect(0, 0, W, H);
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(0,229,255,.12)";
-    ctx.lineWidth = 1;
-    for (let gx = 0; gx <= W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-    for (let gy = 0; gy <= H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-    ctx.strokeStyle = "rgba(0,229,255,.55)";
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(0, H - 14); ctx.lineTo(W, H - 14);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    let visibles = 0;
-    casas.forEach(c => {
-      const a = Math.max(0, Math.min(1, (t * DURACION - c.delay) / 300));
-      if (a > 0) { dibujarCasa(c, a); }
-      if (a >= 1) visibles++;
-    });
-    cuenta.textContent = Math.round(n * p);
-    label.textContent = demo ? "casas (maqueta: " + n + " de ejemplo)" : "viviendas";
+    dibujarFondo();
+    for (let i = 0; i < N; i++) {
+      const a = Math.max(0, Math.min(1, t * N - i));
+      if (a > 0) dibujarCasa(cajas[i], a);
+    }
+    // línea de escaneo
+    const yScan = t * H;
+    ctx.fillStyle = "rgba(0,229,255,.35)";
+    ctx.fillRect(0, yScan - 2, W, 4);
+
+    cuenta.textContent = Math.min(N, Math.floor(t * N));
+    label.textContent = "casas detectadas";
     if (t < 1) requestAnimationFrame(frame);
-    else { hecho = true; cuenta.textContent = n; }
+    else { hecho = true; cuenta.textContent = N; }
   };
 
   const iniciar = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       inicio = -DURACION;
-      requestAnimationFrame(frame);
-      return;
     }
     requestAnimationFrame(frame);
   };
